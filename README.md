@@ -200,6 +200,23 @@ Yes. Your current setup doesn't need to be a tape at all — it *is* the base yo
 </details>
 
 <details>
+<summary><b>How can I find out what a specific command or argument does?</b></summary>
+
+Tapes is made the [clap-rs](https://docs.rs/clap/latest/clap/) and thus `--help` can be used after any subcommand to explain its arguments as well as its function. ``tapes --help`` also prints global arguments as well as all available subcommands and their function.
+
+</details>
+
+
+
+
+<details>
+<summary><b>How can skip override a specific config that tapes provides when I insert?</b></summary>
+
+You can override a specific config that a tape provide via the `-x` (long form - `--exclude`). This makes it so that whether or not the tapes provides the config, the config from your original config will be used.
+
+</details>
+
+<details>
 <summary><b>Will multiple configs overwrite my stuff?</b></summary>
 
 No. Only what the tape provides (its targets) is swapped while inserted. Everything else in `~/.config` stays exactly as it is, and eject restores your originals. Nothing is ever deleted. One tape can be inserted at a time.
