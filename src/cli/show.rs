@@ -26,7 +26,7 @@ pub fn run(name: Option<String>) -> Result<(), anyhow::Error> {
 
     for tape in tapes {
         if let Some(name) = tape.file_name().and_then(|n| n.to_str()) {
-            println!("- {name}: {}", tape.display());
+            println!("- {name}");
         }
     }
 
