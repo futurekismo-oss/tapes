@@ -21,15 +21,17 @@ use std::{
 use std::fs;
 use std::os::unix::fs as unix_fs;
 
-pub fn run(
-    app: &mut AppState,
-    name: Option<String>,
-    path: Option<PathBuf>,
-    dry_run: bool,
-    no_hooks: bool,
-    yes: bool,
-    quiet: bool,
-) -> Result<(), anyhow::Error> {
+pub struct InsertOptions {
+    pub name: Option<String>,
+    pub path: Option<PathBuf>,
+    pub dry_run: bool,
+    pub no_hooks: bool,
+    pub yes: bool,
+    pub quiet: bool,
+    pub exclude: Option<Vec<String>>,
+}
+
+pub fn run(app: &mut AppState, opts: InsertOptions) -> Result<(), anyhow::Error> {
     info!("starting insert command");
 
     let config_dir = get_user_config_dir()?;
@@ -37,21 +39,21 @@ pub fn run(
 
     // Fall back to default_tape from config if no name or path is provided
     let default_tape = crate::config::Config::get().default_tape.clone();
-    let effective_name = name.or(default_tape);
+    let effective_name = opts.name.or(default_tape);
 
     // check tape exists first before doing anything or asking to eject
-    let (tape_path, manifest) = resolve_tape(effective_name.as_ref(), path)?;
+    let (tape_path, manifest) = resolve_tape(effective_name.as_ref(), opts.path)?;
     let tape_name = manifest.tape.name.clone();
 
     // another tape in? ask user to eject it
-    if app.active_tape.is_some() && !dry_run {
+    if app.active_tape.is_some() && !opts.dry_run {
         info!("Another tape is currently inserted: {:?}", app.active_tape);
 
-        if !yes && !yes_or_no_prompt("Another tape is currently inserted.\nEject?") {
+        if !opts.yes && !yes_or_no_prompt("Another tape is currently inserted.\nEject?") {
             bail!("Another tape is currently inserted, doing nothing, exiting");
         };
 
-        eject_tapes(app, &config_dir, &new_config_dir, quiet, no_hooks)?;
+        eject_tapes(app, &config_dir, &new_config_dir, opts.quiet, opts.no_hooks)?;
         info!("Eject previously active tape successfully");
 
         app.save_current()?;
@@ -69,9 +71,9 @@ pub fn run(
         app.path, app.active_tape,
     );
 
-    let targets: HashMap<String, Target> = resolve_targets(app, &new_config_dir)?;
+    let targets: HashMap<String, Target> = resolve_targets(app, &new_config_dir, opts.exclude)?;
 
-    if dry_run {
+    if opts.dry_run {
         println!("Created {new_config_dir:?}...");
 
         info!("Created {new_config_dir:?}...");
@@ -109,7 +111,7 @@ pub fn run(
 
     if let Err(err) = symlink_targets(
         app.targets.as_ref().expect("app.targets should exist"),
-        quiet,
+        opts.quiet,
     ) {
         let _ = fs::remove_dir_all(&new_config_dir);
         return Err(err);
@@ -124,7 +126,7 @@ pub fn run(
     save_state_data(app)?;
 
     if let Some(ref path) = app.path {
-        run_insert_hooks(&manifest, path, no_hooks, quiet)?;
+        run_insert_hooks(&manifest, path, opts.no_hooks, opts.quiet)?;
     }
 
     println!(
@@ -176,14 +178,28 @@ pub struct Target {
 fn resolve_targets(
     app: &AppState,
     new_config_dir: &Path,
+    exclude: Option<Vec<String>>,
 ) -> Result<HashMap<String, Target>, anyhow::Error> {
+    info!(
+        "Targets to be excluded: {:?}\n",
+        exclude.as_deref().unwrap_or_default()
+    );
+
     let config_dir = get_user_config_dir()?;
     let mut targets = HashMap::with_capacity(64);
 
     let mut add_targets = |dir: &Path, from_tapes: bool| -> Result<(), anyhow::Error> {
         for target_path in find_targets(dir)? {
             let (name, target) = map_target(target_path, new_config_dir, from_tapes);
-            targets.insert(name, target);
+
+            let is_excluded = from_tapes
+                && exclude
+                    .as_deref()
+                    .is_some_and(|list| list.iter().any(|item| item == &name));
+
+            if !is_excluded {
+                targets.insert(name, target);
+            }
         }
         Ok(())
     };

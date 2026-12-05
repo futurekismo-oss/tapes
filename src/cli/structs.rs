@@ -43,6 +43,10 @@ pub enum Commands {
         /// Skip pre/post hooks.
         #[arg(long)]
         no_hooks: bool,
+
+        /// Exclude specific targets during insert
+        #[arg(short = 'x', long, value_delimiter = ',')]
+        exclude: Option<Vec<String>>,
     },
 
     /// Eject the active tape (or the named one).
