@@ -13,7 +13,8 @@ in
 
     src = fetchurl {
       url = "https://github.com/futurekismo-oss/tapes/releases/download/v${version}/tapes-x86_64-unknown-linux-gnu";
-      hash = "sha256-49dzbr5HhUbK5mdY8LDzV63qXljfSVe/LFIPmRws4RA=";
+      # Updated automatically by .github/workflows/release.yml after each release.
+      hash = "sha256-gMYSCxQ7fmaH2VXT6PxUtbtl+m/Pd6ceHCePhgI/Kjc=";
     };
 
     nativeBuildInputs = [autoPatchelfHook];
