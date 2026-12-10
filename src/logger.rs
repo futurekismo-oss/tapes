@@ -106,7 +106,7 @@ fn format_current_time() -> String {
 }
 
 // Maximum log entries before rotating
-const MAXIMUM_LOG_ENTRIES: usize = 5;
+const MAXIMUM_LOG_ENTRIES: usize = 10;
 
 fn setup_file_logger(log_file_path: Option<&Path>) {
     let Some(path) = log_file_path else {
