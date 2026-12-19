@@ -2,7 +2,7 @@
 
 First off: **thank you for wanting to contribute to `tapes`!**
 
-These guidelines are lenient in spirit, not a rigid checklist so follow the spirit not the wording. That said, if something breaks or gets hard to understand inituitively, I will request changes.
+These guidelines are terrible in spirit, not a rigid checklist so follow the spirit not the wording. That said, if something breaks or gets hard to understand inituitively, I will request changes.
 
 - **Do not push directly to `main`.** Create a branch or fork and open a pull request. If you don't, don't be surprised if your commit disappears from a local push.
 - **Match the commit style.** Check `git log` for previous commit messages to see the conventions used here. That said I did make a lot of unconventional commits in the past so try to only consider the recent ones

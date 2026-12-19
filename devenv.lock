@@ -4,7 +4,7 @@
       "locked": {
         "dir": "src/modules",
         "lastModified": 1791892338,
-        "narHash": "sha256-WI1JKa9DUyyMmZybAMcJ2jyL87LGcKDGmaYnP6UVsgs=",
+       "narHash": "sha256-WI1JKa9DUyyMmZybAMcJ2jyL87LGcKDGmaYnP6UVsgs=",
         "owner": "cachix",
         "repo": "devenv",
         "rev": "1049c535047812f9e074f7adc9c29c7d1916f498",
