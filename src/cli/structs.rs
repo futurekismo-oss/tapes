@@ -130,4 +130,7 @@ pub enum Commands {
         #[command(subcommand)]
         action: Option<crate::cli::config::ConfigAction>,
     },
+
+    /// Recover your config state after a tapes failure
+    Recover,
 }
