@@ -120,15 +120,14 @@ cargo binstall tapes-dotfiles@v0.1.11-beta.2   # prebuilt binary
 
 **Nix**
 
+A Cachix binary cache is available. [Nix docs](nix/README.md) 
+
 ```bash
 # From source
 nix run github:futurekismo-oss/tapes
 nix profile install github:futurekismo-oss/tapes
-
-# Prebuilt Binary
-nix run github:futurekismo-oss/tapes#tapes-bin
-nix profile install github:futurekismo-oss/tapes#tapes-bin
 ```
+
 
 **From source**
 

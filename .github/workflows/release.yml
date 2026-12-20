@@ -66,6 +66,7 @@ jobs:
             --verify-tag \
             --title "Release $GITHUB_REF_NAME" \
             --generate-notes
+
   push-cachix:
     name: Push to Cachix
     steps:
