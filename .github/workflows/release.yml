@@ -20,7 +20,7 @@ jobs:
   validate:
     permissions:
       contents: read
-    uses: $/.github/workflows/lint.yml
+    uses: ./.github/workflows/lint.yml
 
   build:
     name: Build artifacts and publish release
@@ -69,6 +69,7 @@ jobs:
 
   push-cachix:
     name: Push to Cachix
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: cachix/install-nix-action@v32
