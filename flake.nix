@@ -1,6 +1,15 @@
 {
   description = "Tapes v2 - Atomic per-target dotfile switcher";
 
+  nixConfig = {
+    extra-substituters = [
+      "https://tapes.cachix.org"
+    ];
+    extra-trusted-public-keys = [
+      "tapes.cachix.org-1:7kG+f53cmbxxASjiOPF9il5CQbNOVtgm676ld0lwP7U="
+    ];
+  };
+
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
   };
