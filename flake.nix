@@ -1,36 +1,64 @@
 {
   description = "Tapes v2 - Atomic per-target dotfile switcher";
 
-  inputs = {
-    nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
-    flake-utils.url = "github:numtide/flake-utils";
+  nixConfig = {
+    extra-substituters = [
+      "https://tapes.cachix.org"
+    ];
+    extra-trusted-public-keys = [
+      "tapes.cachix.org-1:7kG+f53cmbxxASjiOPF9il5CQbNOVtgm676ld0lwP7U="
+    ];
   };
 
-  outputs = {
-    self,
-    nixpkgs,
-    flake-utils,
-  }:
-    flake-utils.lib.eachDefaultSystem (system: let
-      pkgs = import nixpkgs {inherit system;};
-      tapes-src = pkgs.callPackage ./nix/package.nix {};
-    in {
-      packages =
+  inputs = {
+    nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
+  };
+
+  outputs =
+    { self, nixpkgs }:
+    let
+      systems = [
+        "x86_64-linux"
+        "aarch64-linux"
+      ];
+
+      forAllSystems = nixpkgs.lib.genAttrs systems;
+      pkgsFor = system: nixpkgs.legacyPackages.${system};
+    in
+    {
+      packages = forAllSystems (
+        system:
+        let
+          pkgs = pkgsFor system;
+          tapes-src = pkgs.callPackage ./nix/package.nix { };
+        in
         {
           default = tapes-src;
           tapes = tapes-src;
-          inherit tapes-src;
         }
-        // pkgs.lib.optionalAttrs (system == "x86_64-linux") {
-          tapes-bin = pkgs.callPackage ./nix/bin.nix {};
+      );
+
+      devShells = forAllSystems (
+        system:
+        let
+          pkgs = pkgsFor system;
+        in
+        {
+          default = pkgs.mkShell {
+            inputsFrom = [ self.packages.${system}.default ];
+          };
+        }
+      );
+
+      overlays =
+        let
+          overlay = final: prev: {
+            tapes = prev.callPackage ./nix/package.nix { };
+          };
+        in
+        {
+          default = overlay;
+          tapes = overlay;
         };
-    })
-    // {
-      overlays = {
-        default = final: prev: {
-          tapes = self.packages.${prev.stdenv.hostPlatform.system}.tapes-src;
-        };
-        tapes = self.overlays.default;
-      };
     };
 }
