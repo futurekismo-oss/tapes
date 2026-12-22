@@ -55,6 +55,7 @@ fn main() -> Result<(), anyhow::Error> {
                 yes,
                 quiet: cli.quiet,
                 exclude,
+                verbose: cli.verbose,
             },
         )?,
         Commands::Status => status::show(load_app()?, cli.verbose)?,
