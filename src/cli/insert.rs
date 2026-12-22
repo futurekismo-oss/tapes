@@ -28,6 +28,7 @@ pub struct InsertOptions {
     pub no_hooks: bool,
     pub yes: bool,
     pub quiet: bool,
+    pub verbose: bool,
     pub exclude: Option<Vec<String>>,
 }
 
@@ -112,6 +113,7 @@ pub fn run(app: &mut AppState, opts: InsertOptions) -> Result<(), anyhow::Error>
     if let Err(err) = symlink_targets(
         app.targets.as_ref().expect("app.targets should exist"),
         opts.quiet,
+        opts.verbose,
     ) {
         let _ = fs::remove_dir_all(&new_config_dir);
         return Err(err);
@@ -236,7 +238,11 @@ fn map_target(target_path: PathBuf, new_config_dir: &Path, from_tapes: bool) -> 
 fn symlink_targets(
     targets_map: &HashMap<String, Target>,
     quiet: bool,
+    verbose: bool,
 ) -> Result<(), anyhow::Error> {
+    let mut from_tapes: Vec<(&Path, &Path)> = Vec::new();
+    let mut from_config: Vec<(&Path, &Path)> = Vec::new();
+
     for target in targets_map.values() {
         if let Err(e) = unix_fs::symlink(&target.target_path, &target.symlink_dest) {
             return Err(anyhow::anyhow!(
@@ -247,11 +253,27 @@ fn symlink_targets(
             ));
         }
 
-        if !quiet {
-            println!(
-                "symlinking {:?} -> {:?}",
-                target.target_path, target.symlink_dest
-            );
+        if target.from_tapes {
+            from_tapes.push((&target.target_path, &target.symlink_dest));
+        } else {
+            from_config.push((&target.target_path, &target.symlink_dest));
+        }
+    }
+
+    if !quiet {
+        println!("\n=== configs from tape ===");
+
+        for (target_path, symlink_dest) in &from_tapes {
+            println!("symlink: {:?} -> {:?}", target_path, symlink_dest);
+        }
+
+        if verbose {
+            println!("\n=== configs from original .config ===");
+            for (target_path, symlink_dest) in &from_config {
+                println!("symlink: {:?} -> {:?}", target_path, symlink_dest);
+            }
+        } else {
+            println!("...other configs from original .config (hidden, use --verbose to show)")
         }
     }
 
