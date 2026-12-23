@@ -62,6 +62,7 @@ pub enum Commands {
     Status,
 
     /// List library tapes or detail one.
+    #[command(visible_alias = "list")]
     Show {
         /// Name of tape
         #[arg(add = ArgValueCompleter::new(TapeCompleter))]
