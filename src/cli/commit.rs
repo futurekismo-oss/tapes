@@ -168,6 +168,7 @@ fn insert_tape(app: &mut AppState, tape_name: String) -> Result<(), anyhow::Erro
         yes: false,
         quiet: true,
         exclude: None,
+        verbose: false,
     };
 
     insert::run(app, insert_opts)
