@@ -20,6 +20,7 @@ use crate::{
 use anyhow::{Context, bail};
 use dirs::home_dir;
 use log::{info, warn};
+use yansi::Paint;
 
 pub fn run(app: &mut AppState, name: Option<String>, quiet: bool) -> Result<(), anyhow::Error> {
     info!("Running commit command");
@@ -56,12 +57,13 @@ fn copy_commit(app: &AppState, quiet: bool) -> Result<bool, anyhow::Error> {
         bail!("This tape has nothing to commit");
     }
 
-    println!("\n=== Configs to commit ===");
+    println!("\n=== {} ===", "Configs to commit".bold());
     for name in targets.keys() {
-        println!("{name}");
+        println!(" • {name}");
     }
 
-    if !yes_or_no_prompt("\nMake these your permanent config?") {
+    let prompt = format!("{}", "\nMake these your permanent config?".italic());
+    if !yes_or_no_prompt(&prompt) {
         return Ok(false);
     }
 
@@ -77,7 +79,8 @@ fn copy_commit(app: &AppState, quiet: bool) -> Result<bool, anyhow::Error> {
         let copy = copying.join(name);
         if !quiet {
             println!(
-                "Copying: {} -> {}",
+                "{}: {} -> {}",
+                "Copying".green().italic(),
                 pretty_path(&source),
                 pretty_path(&copy)
             );
