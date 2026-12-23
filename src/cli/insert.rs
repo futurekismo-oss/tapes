@@ -5,7 +5,7 @@ use crate::{
     toml::TapeManifest,
     util::{
         MARKER_FILE_NAME, atomic_swap, find_targets, get_staging_config_path, get_tapes_data,
-        get_tapes_default_path, get_user_config_dir, load_manifest, save_state_data,
+        get_tapes_default_path, get_user_config_dir, load_manifest, pretty_path, save_state_data,
         yes_or_no_prompt,
     },
 };
@@ -61,33 +61,35 @@ pub fn run(app: &mut AppState, opts: InsertOptions) -> Result<(), anyhow::Error>
     }
 
     if config_dir.is_symlink() {
-        bail!("{config_dir:?} is a symlink, prone to fail");
+        bail!("{} is a symlink, prone to fail", pretty_path(&config_dir));
     }
+
+    info!(
+        "App Path: {}\nApp Active tape: {}\n :: Not Saved yet",
+        pretty_path(&tape_path),
+        tape_name,
+    );
 
     app.path = Some(tape_path);
     app.active_tape = Some(tape_name);
 
-    info!(
-        "App Path: {:?}\nApp Active tape: {:?}\n :: Not Saved yet",
-        app.path, app.active_tape,
-    );
-
     let targets: HashMap<String, Target> = resolve_targets(app, &new_config_dir, opts.exclude)?;
 
     if opts.dry_run {
-        println!("Created {new_config_dir:?}...");
-
-        info!("Created {new_config_dir:?}...");
+        println!("Created {}...", pretty_path(&new_config_dir));
+        info!("Created {}...", pretty_path(&new_config_dir));
 
         for (name, target) in &targets {
             println!(
-                "{name}: symlinking {:?} -> {:?}",
-                target.target_path, target.symlink_dest
+                "{name}: symlinking {} -> {}",
+                pretty_path(&target.target_path),
+                pretty_path(&target.symlink_dest)
             );
 
             info!(
-                "{name}: symlinking {:?} -> {:?}",
-                target.target_path, target.symlink_dest
+                "{name}: symlinking {} -> {}",
+                pretty_path(&target.target_path),
+                pretty_path(&target.symlink_dest)
             );
         }
 
@@ -97,18 +99,21 @@ pub fn run(app: &mut AppState, opts: InsertOptions) -> Result<(), anyhow::Error>
     app.targets = Some(targets);
 
     if new_config_dir.exists() {
-        error!("{new_config_dir:?} exists - something has gone wrong");
+        error!(
+            "{} exists - something has gone wrong",
+            pretty_path(&new_config_dir)
+        );
         bail!(
             ".config.tapes exists, did something go wrong? bug report here https://github.com/futurekismo-oss/tapes/issues"
         );
     }
 
     fs::create_dir(&new_config_dir)?;
-    info!("Created {new_config_dir:?}");
+    info!("Created {}", pretty_path(&new_config_dir));
 
     let marker_path = new_config_dir.join(MARKER_FILE_NAME);
     File::create(&marker_path)?;
-    info!("Created: {marker_path:?}");
+    info!("Created: {}", pretty_path(&marker_path));
 
     if let Err(err) = symlink_targets(
         app.targets.as_ref().expect("app.targets should exist"),
@@ -123,7 +128,11 @@ pub fn run(app: &mut AppState, opts: InsertOptions) -> Result<(), anyhow::Error>
         let _ = fs::remove_dir_all(&new_config_dir);
         return Err(err.into());
     }
-    info!("atomic swapped: {config_dir:?} -> {new_config_dir:?}");
+    info!(
+        "atomic swapped: {} -> {}",
+        pretty_path(&config_dir),
+        pretty_path(&new_config_dir)
+    );
 
     save_state_data(app)?;
 
@@ -246,9 +255,9 @@ fn symlink_targets(
     for target in targets_map.values() {
         if let Err(e) = unix_fs::symlink(&target.target_path, &target.symlink_dest) {
             return Err(anyhow::anyhow!(
-                "Failed to create symlink {:?} -> {:?}: {}",
-                target.symlink_dest,
-                target.target_path,
+                "Failed to create symlink {} -> {}: {}",
+                pretty_path(&target.symlink_dest),
+                pretty_path(&target.target_path),
                 e
             ));
         }
@@ -264,13 +273,21 @@ fn symlink_targets(
         println!("\n=== configs from tape ===");
 
         for (target_path, symlink_dest) in &from_tapes {
-            println!("symlink: {:?} -> {:?}", target_path, symlink_dest);
+            println!(
+                "symlink: {} -> {}",
+                pretty_path(target_path),
+                pretty_path(symlink_dest)
+            );
         }
 
         if verbose {
             println!("\n=== configs from original .config ===");
             for (target_path, symlink_dest) in &from_config {
-                println!("symlink: {:?} -> {:?}", target_path, symlink_dest);
+                println!(
+                    "symlink: {} -> {}",
+                    pretty_path(target_path),
+                    pretty_path(symlink_dest)
+                );
             }
         } else {
             println!("...other configs from original .config (hidden, use --verbose to show)")

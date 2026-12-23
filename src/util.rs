@@ -13,17 +13,21 @@ use crate::{state::AppState, toml::TapeManifest};
 // Loads and parses the tape.toml manifest from a tape directory.
 pub fn load_manifest(tape_dir: &Path) -> Result<TapeManifest, anyhow::Error> {
     let manifest_path = tape_dir.join("tape.toml");
-    info!("manifest path: {manifest_path:?}");
+    info!("manifest path: {}", pretty_path(&manifest_path));
 
     if !manifest_path.exists() {
-        bail!("a tape.toml does not exist in {}", tape_dir.display());
+        bail!("a tape.toml does not exist in {}", pretty_path(tape_dir));
     }
 
     let content = std::fs::read_to_string(&manifest_path)
-        .with_context(|| format!("Failed to read manifest at {manifest_path:?}"))?;
+        .with_context(|| format!("Failed to read manifest at {}", pretty_path(&manifest_path)))?;
 
-    let manifest: TapeManifest = toml::from_str(&content)
-        .with_context(|| format!("Failed to parse manifest at {manifest_path:?}"))?;
+    let manifest: TapeManifest = toml::from_str(&content).with_context(|| {
+        format!(
+            "Failed to parse manifest at {}",
+            pretty_path(&manifest_path)
+        )
+    })?;
 
     Ok(manifest)
 }
@@ -31,14 +35,14 @@ pub fn load_manifest(tape_dir: &Path) -> Result<TapeManifest, anyhow::Error> {
 // Loads the manifest of a tape registered under the default tapes path.
 pub fn get_tapes_data(tape_name: &str) -> Result<TapeManifest, anyhow::Error> {
     let tapes_path = get_tapes_default_path()?;
-    info!("tapes path: {tapes_path:?}");
+    info!("tapes path: {}", pretty_path(&tapes_path));
 
     if !tapes_path.is_dir() {
-        bail!("{tapes_path:?} is not a valid directory");
+        bail!("{} is not a valid directory", pretty_path(&tapes_path));
     }
 
     let tape_dir = tapes_path.join(tape_name);
-    info!("tape dir: {tape_dir:?}");
+    info!("tape dir: {}", pretty_path(&tape_dir));
 
     load_manifest(&tape_dir)
 }
@@ -137,20 +141,20 @@ pub fn validate_correct_tapes_dir_structure() -> Result<(), anyhow::Error> {
     let tapes_config_dir = get_staging_config_path()?;
 
     if !config_dir.exists() {
-        bail!("{config_dir:?} doesn't exist, exiting");
+        bail!("{} doesn't exist, exiting", pretty_path(&config_dir));
     }
-    info!("{:?} exists", config_dir);
+    info!("{} exists", pretty_path(&config_dir));
 
     if !tapes_config_dir.exists() {
-        bail!("{tapes_config_dir:?} doesn't exist, exiting");
+        bail!("{} doesn't exist, exiting", pretty_path(&tapes_config_dir));
     }
-    info!("{:?} exists", tapes_config_dir);
+    info!("{} exists", pretty_path(&tapes_config_dir));
 
     let marker_path = config_dir.join(MARKER_FILE_NAME);
     if !marker_path.exists() {
-        bail!("{config_dir:?} is not managed by tapes")
+        bail!("{} is not managed by tapes", pretty_path(&config_dir))
     }
-    info!("{:?} exists", marker_path);
+    info!("{} exists", pretty_path(&marker_path));
 
     Ok(())
 }
