@@ -7,6 +7,7 @@ use std::{
 
 use anyhow::{Context, bail};
 use log::info;
+use yansi::Paint;
 
 use crate::{
     AppState,
@@ -46,13 +47,14 @@ pub fn run(
 
     if dry_run {
         println!(
-            "swapped {} -> {}",
+            "{} {} -> {}",
+            "swapped:".bold().green(),
             pretty_path(&config_dir),
             pretty_path(&tapes_config_dir)
         );
-        println!("removed {}", pretty_path(&tapes_config_dir));
-        println!("cleared AppState");
-        println!("ejected: {tape_name}");
+        println!("{} {}", "removed".bold(), pretty_path(&tapes_config_dir));
+        println!("{}", "cleared AppState".green());
+        println!("{} {tape_name}", "ejected".bold());
 
         return Ok(());
     }
@@ -60,7 +62,7 @@ pub fn run(
     eject_tapes(app, &config_dir, &tapes_config_dir, quiet, no_hooks)?;
     app.save_current()?;
 
-    println!("\nFinished Ejecting: {}", tape_name);
+    println!("\n{}: {}", "Finished Ejecting".bold().green(), tape_name);
 
     Ok(())
 }
@@ -94,7 +96,8 @@ pub fn eject_tapes(
 
     if !quiet {
         println!(
-            "swapped {} -> {}",
+            "{} {} -> {}",
+            "swapped:".bold().green(),
             pretty_path(config_dir),
             pretty_path(tapes_config_dir)
         );
@@ -115,7 +118,11 @@ pub fn eject_tapes(
     info!("removed {}", pretty_path(tapes_config_dir));
 
     if !quiet {
-        println!("removed {}", pretty_path(tapes_config_dir));
+        println!(
+            "{} {}",
+            "removed:".bold().green(),
+            pretty_path(tapes_config_dir)
+        );
     }
 
     info!("running eject hooks now");
@@ -164,14 +171,24 @@ pub fn rescue_files(
         if target.is_some_and(|t| t.from_tapes) {
             fs::create_dir_all(&backup)?;
             fs::rename(&path, backup.join(&name))?;
-            println!("saved {name:?} to {}", pretty_path(&backup));
+            println!(
+                "{} {} to {}",
+                "saved".bold().green(),
+                name.display().bold(),
+                pretty_path(&backup)
+            );
         } else {
             if dest.symlink_metadata().is_ok() {
                 fs::create_dir_all(&backup)?;
                 fs::rename(&dest, backup.join(&name))?;
             }
             fs::rename(&path, &dest)?;
-            println!("kept {name:?} in {}", pretty_path(config_dir));
+            println!(
+                "{} {} to {}",
+                "kept".bold().green(),
+                name.display().bold(),
+                pretty_path(config_dir)
+            );
         }
     }
 

@@ -17,6 +17,7 @@ use std::{
     fs::File,
     path::{Path, PathBuf},
 };
+use yansi::Paint;
 
 use std::fs;
 use std::os::unix::fs as unix_fs;
@@ -50,7 +51,8 @@ pub fn run(app: &mut AppState, opts: InsertOptions) -> Result<(), anyhow::Error>
     if app.active_tape.is_some() && !opts.dry_run {
         info!("Another tape is currently inserted: {:?}", app.active_tape);
 
-        if !opts.yes && !yes_or_no_prompt("Another tape is currently inserted.\nEject?") {
+        let prompt = format!("{}.\nEject?", "Another tape is currently inserted".red());
+        if !opts.yes && !yes_or_no_prompt(&prompt) {
             bail!("Another tape is currently inserted, doing nothing, exiting");
         };
 
@@ -81,7 +83,8 @@ pub fn run(app: &mut AppState, opts: InsertOptions) -> Result<(), anyhow::Error>
 
         for (name, target) in &targets {
             println!(
-                "{name}: symlinking {} -> {}",
+                "{}: symlinking {} -> {}",
+                name.green().bold(),
                 pretty_path(&target.target_path),
                 pretty_path(&target.symlink_dest)
             );
@@ -142,7 +145,8 @@ pub fn run(app: &mut AppState, opts: InsertOptions) -> Result<(), anyhow::Error>
     }
 
     println!(
-        "\nFinished Inserting: {}",
+        "\n{}: {}",
+        "Finished Inserting".green(),
         app.active_tape.as_deref().unwrap_or_default()
     );
 
@@ -272,27 +276,40 @@ fn symlink_targets(
     }
 
     if !quiet {
-        println!("\n=== configs from {tape_name} ===");
+        println!(
+            "\n=== {} {} ===",
+            "configs from".bold().italic(),
+            tape_name.bold().underline()
+        );
 
         for (target_path, symlink_dest) in &from_tapes {
             println!(
-                "symlink: {} -> {}",
+                "{}: {} -> {}",
+                "symlink".italic().cyan(),
                 pretty_path(target_path),
                 pretty_path(symlink_dest)
             );
         }
 
         if verbose {
-            println!("\n=== configs from original .config ===");
+            println!(
+                "\n=== {} {} ===",
+                "configs from".bold().italic(),
+                ".config".bold().underline()
+            );
             for (target_path, symlink_dest) in &from_config {
                 println!(
-                    "symlink: {} -> {}",
+                    "{}: {} -> {}",
+                    "symlink".italic().cyan(),
                     pretty_path(target_path),
                     pretty_path(symlink_dest)
                 );
             }
         } else {
-            println!("...other configs from original .config (hidden, use --verbose to show)")
+            println!(
+                "{}",
+                "...other configs from original .config (hidden, use --verbose to show)".dim()
+            )
         }
     }
 

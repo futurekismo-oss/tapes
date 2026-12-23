@@ -7,6 +7,7 @@ use anyhow::{Context, bail};
 use dirs::{config_dir, data_dir, home_dir};
 use log::info;
 use nix::fcntl::{RenameFlags, renameat2};
+use yansi::Paint;
 
 use crate::{state::AppState, toml::TapeManifest};
 
@@ -162,7 +163,7 @@ pub fn validate_correct_tapes_dir_structure() -> Result<(), anyhow::Error> {
 pub fn yes_or_no_prompt(message: &str) -> bool {
     use std::io::Write;
 
-    print!("{} (y/n): ", message);
+    print!("{} (y/n): ", message.bold().italic().wrap());
     let _ = std::io::stdout().flush();
 
     let mut input = String::new();
@@ -206,11 +207,13 @@ pub fn get_all_tapes_in_dir(tapes_path: &Path) -> Result<Vec<PathBuf>, anyhow::E
 
 pub fn pretty_path(path: impl AsRef<Path>) -> String {
     let path = path.as_ref();
-    if let Some(rel) = home_dir().and_then(|home| path.strip_prefix(home).ok()) {
+    let text = if let Some(rel) = home_dir().and_then(|home| path.strip_prefix(home).ok()) {
         format!("~/{}", rel.display())
     } else {
         path.display().to_string()
-    }
+    };
+
+    text.bold().to_string()
 }
 
 pub fn check_for_dependencies(manifest: &TapeManifest, yes: bool) {

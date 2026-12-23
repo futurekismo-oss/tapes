@@ -28,6 +28,8 @@ fn main() -> Result<(), anyhow::Error> {
 
     let cli = Cli::parse();
 
+    enable_colors(!cli.no_color);
+
     let tapes_data_path = get_tapes_data_path()?;
     let logging_path = tapes_data_path.join("tapes.log");
 
@@ -103,4 +105,12 @@ fn main() -> Result<(), anyhow::Error> {
 
 fn load_app() -> Result<AppState, anyhow::Error> {
     AppState::load_current()
+}
+
+fn enable_colors(enable: bool) {
+    if enable {
+        yansi::whenever(yansi::Condition::TTY_AND_COLOR);
+    } else {
+        yansi::disable();
+    }
 }
