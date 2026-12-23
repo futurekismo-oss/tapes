@@ -18,6 +18,10 @@ pub struct Cli {
     #[arg(short, long, global = true)]
     pub quiet: bool,
 
+    /// Disable colored output
+    #[arg(long, global = true)]
+    pub no_color: bool,
+
     #[command(subcommand)]
     pub command: Commands,
 }
@@ -62,6 +66,7 @@ pub enum Commands {
     Status,
 
     /// List library tapes or detail one.
+    #[command(visible_alias = "list")]
     Show {
         /// Name of tape
         #[arg(add = ArgValueCompleter::new(TapeCompleter))]

@@ -1,6 +1,7 @@
 use anyhow::{Result, anyhow, bail};
 use log::warn;
 use std::{env, io::IsTerminal, path::Path, process::Command, sync::LazyLock};
+use yansi::Paint;
 
 use crate::{toml::TapeManifest, util::yes_or_no_prompt};
 
@@ -26,13 +27,13 @@ pub fn run_hooks(
         }
 
         if !quiet {
-            println!("\n - '{hook}'");
+            println!("\n • '{}'", hook.bold());
         }
 
         if let Err(err) = run_command(hook, working_dir, env_vars) {
             warn!("Hook failed: '{hook}': {err}");
             if !quiet {
-                eprintln!("[!] Hook failed: '{hook}': {err}");
+                eprintln!("{} '{}': {err}", "[!] Hook failed:".red(), hook.bold());
             }
             failed.push((hook.to_string(), err));
         }
@@ -92,7 +93,7 @@ fn run_lifecycle_hooks(
     }
 
     if !quiet {
-        println!("\nRunning {stage} hooks");
+        println!("{}", format!("\nRunning {stage} hooks").green().bold());
     }
 
     if let Err(err) = run_hooks(hooks, working_dir, env_vars, quiet) {
@@ -207,7 +208,7 @@ fn confirm_install_hooks(tape_dir: &Path, tape_name: &str, hooks: &[String], qui
 
     println!("\nTape '{tape_name}' defines the following install hook(s):");
     for hook in hooks {
-        println!("  - '{hook}'");
+        println!(" • '{hook}'");
         print_script_contents(tape_dir, hook);
     }
 
