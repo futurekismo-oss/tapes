@@ -82,6 +82,7 @@ pub fn eject_tapes(
     let targets = app.targets.clone().unwrap_or_default();
 
     app.eject()?;
+    app.save_current()?;
     info!("cleared AppState");
 
     atomic_swap(config_dir, tapes_config_dir).context("atomic swap failed, your original config is untouched, you can delete .config and rename .config.tapes to .config to get your config back")?;
