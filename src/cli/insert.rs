@@ -170,9 +170,9 @@ pub fn resolve_tape(
 
 #[derive(Debug, Deserialize, Serialize, Clone)]
 pub struct Target {
-    target_path: PathBuf,
-    symlink_dest: PathBuf,
-    from_tapes: bool,
+    pub(crate) target_path: PathBuf,
+    pub(crate) symlink_dest: PathBuf,
+    pub(crate) from_tapes: bool,
 }
 
 fn resolve_targets(
