@@ -3,7 +3,6 @@ use std::{
     fs,
     path::{Path, PathBuf},
     process::Command,
-    time::{SystemTime, UNIX_EPOCH},
 };
 
 use crate::{
@@ -51,6 +50,8 @@ fn copy_commit(app: &AppState, quiet: bool) -> Result<bool, anyhow::Error> {
     let _home = home_dir().context("Could not get home dir")?;
     let targets = get_tapes_target(app)?;
 
+    let tape_name = app.active_tape.as_deref().context("No active tape")?;
+
     if targets.is_empty() {
         bail!("This tape has nothing to commit");
     }
@@ -92,7 +93,8 @@ fn copy_commit(app: &AppState, quiet: bool) -> Result<bool, anyhow::Error> {
         }
     }
 
-    let stamp = SystemTime::now().duration_since(UNIX_EPOCH)?.as_secs();
+    let stamp = chrono::Local::now().format("%Y-%m-%d_%H-%M-%S");
+    let stamp = format!("before-{tape_name}-{stamp}");
     fs::rename(copying, work_dir.join(format!("ready-{stamp}")))?;
 
     Ok(true)
