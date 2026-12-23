@@ -131,6 +131,13 @@ pub enum Commands {
         action: Option<crate::cli::config::ConfigAction>,
     },
 
+    /// Convert the current tape into your default config.
+    Commit {
+        /// Name of tape to make your new config, if not provided defaults to currently inserted tape.
+        #[arg(add = ArgValueCompleter::new(TapeCompleter))]
+        name: Option<String>,
+    },
+
     /// Recover your config state after a tapes failure
     Recover,
 }

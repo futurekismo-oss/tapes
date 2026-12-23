@@ -46,17 +46,21 @@ pub fn get_tapes_data(tape_name: &str) -> Result<TapeManifest, anyhow::Error> {
 pub const STAGING_DIR_NAME: &str = ".config.tapes";
 pub const MARKER_FILE_NAME: &str = ".tapes-managed";
 
+pub fn get_home_dir() -> Result<PathBuf, anyhow::Error> {
+    home_dir().context("Could not find home directory")
+}
+
 pub fn get_staging_config_path() -> Result<PathBuf, anyhow::Error> {
-    let home = home_dir().ok_or_else(|| anyhow::anyhow!("Could not find home directory"))?;
+    let home = get_home_dir()?;
     Ok(home.join(STAGING_DIR_NAME))
 }
 
 pub fn get_user_config_dir() -> Result<PathBuf, anyhow::Error> {
-    config_dir().ok_or_else(|| anyhow::anyhow!("Could not find config directory"))
+    config_dir().context("Could not find config directory")
 }
 
 pub fn get_tapes_default_path() -> Result<PathBuf, anyhow::Error> {
-    let home = home_dir().ok_or_else(|| anyhow::anyhow!("Could not find home directory"))?;
+    let home = get_home_dir()?;
     let tapes_dir = home.join(".tapes");
 
     if !tapes_dir.exists() {
@@ -66,7 +70,7 @@ pub fn get_tapes_default_path() -> Result<PathBuf, anyhow::Error> {
 }
 
 pub fn get_tapes_data_path() -> Result<PathBuf, anyhow::Error> {
-    let local_dir = data_dir().ok_or_else(|| anyhow::anyhow!("Could not get local dir"))?;
+    let local_dir = data_dir().context("Could not get local dir")?;
     let tapes_data_path = local_dir.join("tapes");
 
     if !tapes_data_path.exists() {
@@ -194,6 +198,14 @@ pub fn get_all_tapes_in_dir(tapes_path: &Path) -> Result<Vec<PathBuf>, anyhow::E
     }
 
     Ok(found_tapes)
+}
+
+pub fn pretty_path(path: &Path) -> String {
+    if let Some(rel) = home_dir().and_then(|home| path.strip_prefix(home).ok()) {
+        format!("~/{}", rel.display())
+    } else {
+        path.display().to_string()
+    }
 }
 
 pub fn check_for_dependencies(manifest: &TapeManifest, yes: bool) {

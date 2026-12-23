@@ -15,8 +15,8 @@ use cli::structs::Cli;
 use log::info;
 
 use cli::{
-    config as cli_config, eject, featured, insert, install, commit, recover, show, status, structs::Commands,
-    config as cli_config, eject, featured, insert, install, show, status, structs::Commands,
+    commit, config as cli_config, eject, featured, insert, install, recover, show, status,
+    structs::Commands,
 };
 use state::AppState;
 
@@ -96,7 +96,12 @@ fn main() -> Result<(), anyhow::Error> {
         Commands::Config { action } => {
             cli_config::run(action)?;
         }
-        Commands::Recover => recover::run(&mut load_app()?)?
+
+        Commands::Commit { name } => {
+            commit::run(&mut load_app()?, name, cli.quiet)?;
+        }
+
+        Commands::Recover => recover::run(&mut load_app()?)?,
     }
 
     Ok(())

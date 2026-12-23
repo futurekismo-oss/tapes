@@ -1,10 +1,11 @@
+pub mod commit;
 pub mod completions;
 pub mod config;
 pub mod eject;
 pub mod featured;
 pub mod insert;
 pub mod install;
+pub mod recover;
 pub mod show;
 pub mod status;
 pub mod structs;
-pub mod recover;

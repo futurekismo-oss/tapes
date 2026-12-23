@@ -1,6 +1,6 @@
 use crate::{
     AppState,
-    cli::eject::eject_tapes,
+    cli::{commit::ensure_no_pending_commit, eject::eject_tapes},
     hooks::run_insert_hooks,
     toml::TapeManifest,
     util::{
@@ -33,6 +33,8 @@ pub struct InsertOptions {
 
 pub fn run(app: &mut AppState, opts: InsertOptions) -> Result<(), anyhow::Error> {
     info!("starting insert command");
+
+    ensure_no_pending_commit()?;
 
     let config_dir = get_user_config_dir()?;
     let new_config_dir = get_staging_config_path()?;

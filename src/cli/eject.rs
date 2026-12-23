@@ -5,6 +5,7 @@ use log::info;
 
 use crate::{
     AppState,
+    cli::commit::ensure_no_pending_commit,
     hooks::run_eject_hooks,
     util::{
         MARKER_FILE_NAME, atomic_swap, get_staging_config_path, get_user_config_dir, load_manifest,
@@ -29,6 +30,7 @@ pub fn run(
     );
 
     validate_correct_tapes_dir_structure().context("No tapes is currently inserted")?;
+    ensure_no_pending_commit()?;
 
     let tape_name = app
         .active_tape

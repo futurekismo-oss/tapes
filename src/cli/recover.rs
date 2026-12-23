@@ -1,6 +1,7 @@
 use std::fs;
 
 use crate::{
+    cli::commit::{self, ensure_no_pending_commit},
     state::AppState,
     util::{
         MARKER_FILE_NAME, atomic_swap, get_staging_config_path, get_user_config_dir,
@@ -13,6 +14,14 @@ use log::{info, warn};
 pub fn run(app: &mut AppState) -> Result<(), anyhow::Error> {
     let config_dir = get_user_config_dir()?;
     let staging_config_dir = get_staging_config_path()?;
+
+    // ensure_no_pending_commit()?;
+
+    if ensure_no_pending_commit().is_err() {
+        println!("An unfinished `tapes commit` was found, running `tapes commit` to fix");
+
+        commit::run(app, None, false)?;
+    }
 
     if validate_correct_tapes_dir_structure().is_ok() {
         let msg = "Recover: Everything seems fine.\nExiting...";
