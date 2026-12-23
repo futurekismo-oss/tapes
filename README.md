@@ -112,8 +112,8 @@ curl -fsSL https://raw.githubusercontent.com/futurekismo-oss/tapes/main/install.
 **Cargo**
 
 ```bash
-cargo install tapes-dotfiles@v0.1.11-beta.2
-cargo binstall tapes-dotfiles@v0.1.11-beta.2   # prebuilt binary
+cargo install tapes-dotfiles@v0.1.12-beta
+cargo binstall tapes-dotfiles@v0.1.12-beta   # prebuilt binary
 ```
 
 > The crate is `tapes-dotfiles`, the binary is `tapes`. The old `tapes-v2` crate is abandoned.

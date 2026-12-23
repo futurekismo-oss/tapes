@@ -561,7 +561,7 @@ dependencies = [
 
 [[package]]
 name = "tapes-dotfiles"
-version = "0.1.11-beta.2"
+version = "0.1.12-beta"
 dependencies = [
  "anyhow",
  "chrono",
