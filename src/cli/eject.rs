@@ -1,4 +1,9 @@
-use std::{fs, path::Path};
+use std::{
+    collections::HashMap,
+    fs,
+    path::Path,
+    time::{SystemTime, UNIX_EPOCH},
+};
 
 use anyhow::{Context, bail};
 use log::info;
@@ -6,10 +11,11 @@ use log::info;
 use crate::{
     AppState,
     cli::commit::ensure_no_pending_commit,
+    cli::insert::Target,
     hooks::run_eject_hooks,
     util::{
-        MARKER_FILE_NAME, atomic_swap, get_staging_config_path, get_user_config_dir, load_manifest,
-        validate_correct_tapes_dir_structure,
+        MARKER_FILE_NAME, atomic_swap, get_staging_config_path, get_tapes_default_path,
+        get_user_config_dir, load_manifest, validate_correct_tapes_dir_structure,
     },
 };
 
@@ -70,6 +76,7 @@ pub fn eject_tapes(
         .clone()
         .unwrap_or_else(|| "unknown".to_string());
     let manifest = tape_path.as_deref().and_then(|p| load_manifest(p).ok());
+    let targets = app.targets.clone().unwrap_or_default();
 
     app.eject()?;
     info!("cleared AppState");
@@ -88,6 +95,7 @@ pub fn eject_tapes(
         );
     }
 
+    rescue_files(tapes_config_dir, config_dir, &targets)?;
     fs::remove_dir_all(tapes_config_dir)
         .context("failed to remove .config.tapes, you can remove it manually")?;
 
@@ -107,6 +115,52 @@ pub fn eject_tapes(
         no_hooks,
         quiet,
     )?;
+
+    Ok(())
+}
+
+pub fn rescue_files(
+    tapes_config_dir: &Path,
+    config_dir: &Path,
+    targets: &HashMap<String, Target>,
+) -> Result<(), anyhow::Error> {
+    let stamp = SystemTime::now().duration_since(UNIX_EPOCH)?.as_nanos();
+    let backup = get_tapes_default_path()?
+        .join("rescued")
+        .join(stamp.to_string());
+
+    for entry in fs::read_dir(tapes_config_dir)? {
+        let entry = entry?;
+        let name = entry.file_name();
+
+        if name == MARKER_FILE_NAME {
+            continue;
+        }
+
+        let path = entry.path();
+        let target = name.to_str().and_then(|n| targets.get(n));
+
+        if let Some(t) = target
+            && fs::read_link(&path).is_ok_and(|dest| dest == t.target_path)
+        {
+            continue;
+        }
+
+        let dest = config_dir.join(&name);
+
+        if target.is_some_and(|t| t.from_tapes) {
+            fs::create_dir_all(&backup)?;
+            fs::rename(&path, backup.join(&name))?;
+            println!("saved {name:?} to {backup:?}");
+        } else {
+            if dest.symlink_metadata().is_ok() {
+                fs::create_dir_all(&backup)?;
+                fs::rename(&dest, backup.join(&name))?;
+            }
+            fs::rename(&path, &dest)?;
+            println!("kept {name:?} in {config_dir:?}");
+        }
+    }
 
     Ok(())
 }

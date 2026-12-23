@@ -1,0 +1,30 @@
+changelog:
+  exclude:
+    authors:
+      - github-actions[bot]
+  categories:
+    - title: Breaking Changes
+      labels:
+        - breaking
+    - title: New Features
+      labels:
+        - feat
+    - title: Bug Fixes
+      labels:
+        - fix
+    - title: Other Changes
+      labels:
+        - docs
+        - perf
+        - refactor
+        - revert
+    - title: Development Changes
+      labels:
+        - build
+        - ci
+    - title: Other Changes
+      labels:
+        - "*"
+        - chore
+        - style
+        - test
