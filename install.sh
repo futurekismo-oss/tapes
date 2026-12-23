@@ -154,7 +154,7 @@ if [ -n "$TERM" ]; then
     echo "To enable tab completion for Fish, add this to your ~/.config/fish/config.fish:"
     echo "    COMPLETIONS=fish $BINARY_NAME | source"
     ;;
-  nu* | nushell)
+  nu*) # Nushell
     echo ""
     echo "To enable tab completion for Nushell, add this to your Nushell config:"
     echo "    COMPLETIONS=nushell $BINARY_NAME | save --force ~/.cache/tapes/completions.nu"
