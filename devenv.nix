@@ -34,6 +34,8 @@
         exit 1
       fi
 
+      git switch main
+
       bump-version "$1" "$2" || exit 1
 
       if [ -z "$(git status --porcelain)" ]; then
