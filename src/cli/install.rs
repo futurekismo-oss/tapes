@@ -6,10 +6,11 @@ use std::{
     process::Command,
     time::{SystemTime, UNIX_EPOCH},
 };
+use yansi::Paint;
 
 use crate::{
     AppState, hooks,
-    util::{check_for_dependencies, expand_tilde, get_tapes_default_path},
+    util::{check_for_dependencies, expand_tilde, get_editor, get_tapes_default_path, pretty_path},
 };
 
 pub struct InstallOptions {
@@ -22,6 +23,7 @@ pub struct InstallOptions {
     pub force: bool,
     pub full_clone: bool,
     pub quiet: bool,
+    pub edit: bool,
 }
 
 pub fn run(opts: InstallOptions) -> Result<(), anyhow::Error> {
@@ -36,8 +38,12 @@ pub fn run(opts: InstallOptions) -> Result<(), anyhow::Error> {
 
     let tapes_dir = get_tapes_default_path()?;
     let target_dir = tapes_dir.join(&tape_name);
+    let manifest_path = target_dir.join("tape.toml");
 
-    info!("tapes_dir: {:?}, target_dir: {:?}", tapes_dir, target_dir);
+    info!(
+        "tapes_dir: {:?}, target_dir: {:?}, manifest_path: {:?}",
+        tapes_dir, target_dir, manifest_path
+    );
 
     prepare_target_dir(&target_dir, &tape_name, opts.force, opts.quiet)?;
     fs::create_dir_all(&tapes_dir)?;
@@ -52,7 +58,7 @@ pub fn run(opts: InstallOptions) -> Result<(), anyhow::Error> {
         &tape_name,
     )?;
 
-    ensure_manifest(&target_dir, &tape_name, source_trimmed)?;
+    ensure_manifest(&tape_name, source_trimmed, &manifest_path)?;
     record_installation(&tape_name, source_trimmed);
 
     let manifest = crate::util::load_manifest(&target_dir)?;
@@ -71,6 +77,10 @@ pub fn run(opts: InstallOptions) -> Result<(), anyhow::Error> {
         bail!("Install hooks failed for tape '{tape_name}'");
     }
 
+    if opts.edit {
+        edit_tape_toml(&manifest_path)?;
+    }
+
     info!(
         "Successfully installed tape '{tape_name}' to {}",
         target_dir.display()
@@ -78,7 +88,7 @@ pub fn run(opts: InstallOptions) -> Result<(), anyhow::Error> {
     if !opts.quiet {
         println!(
             "Successfully installed tape '{tape_name}' to {}",
-            target_dir.display()
+            pretty_path(target_dir)
         );
     }
 
@@ -251,11 +261,10 @@ fn install_source(
 }
 
 fn ensure_manifest(
-    target_dir: &Path,
     tape_name: &str,
     source_trimmed: &str,
+    manifest_path: &Path,
 ) -> Result<(), anyhow::Error> {
-    let manifest_path = target_dir.join("tape.toml");
     if manifest_path.exists() {
         return Ok(());
     }
@@ -282,7 +291,7 @@ desc = "Tape installed from {source_trimmed}"
 "#
     );
 
-    fs::write(&manifest_path, example_toml)?;
+    fs::write(manifest_path, example_toml)?;
     Ok(())
 }
 
@@ -376,4 +385,39 @@ fn record_installation(tape_name: &str, source: &str) {
         updated.push('\n');
         let _ = fs::write(&records_path, updated);
     }
+}
+
+fn edit_tape_toml(manifest_path: &Path) -> Result<(), anyhow::Error> {
+    let editor = get_editor();
+
+    let edit_command = Command::new(&editor).arg(manifest_path).status();
+
+    if edit_command.is_ok() {
+        println!(
+            "Successfully opened {} with {}",
+            pretty_path(manifest_path),
+            editor.italic().bold().green()
+        );
+
+        info!(
+            "Successfully opened {} with {editor}",
+            pretty_path(manifest_path),
+        );
+
+        return Ok(());
+    }
+
+    println!(
+        "{}: Failed to open {} with {}",
+        "Error".bold().red(),
+        pretty_path(manifest_path),
+        editor.italic().bold().red()
+    );
+
+    info!(
+        "Failed to open {} with {editor}",
+        pretty_path(manifest_path),
+    );
+
+    Ok(())
 }
