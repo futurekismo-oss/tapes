@@ -74,6 +74,7 @@ fn main() -> Result<(), anyhow::Error> {
             yes,
             force,
             full_clone,
+            edit,
         } => {
             install::run(install::InstallOptions {
                 source,
@@ -85,6 +86,7 @@ fn main() -> Result<(), anyhow::Error> {
                 force,
                 full_clone,
                 quiet: cli.quiet,
+                edit,
             })?;
         }
         Commands::Featured {

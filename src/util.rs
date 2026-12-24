@@ -231,14 +231,29 @@ pub fn check_for_dependencies(manifest: &TapeManifest, yes: bool) {
     }
 
     println!(
-        "\nThese dependencies were not detected. \nPlease make sure you have them before continuing"
+       "{}", "\nThese dependencies were not detected. \nPlease make sure you have them before continuing".italic()
     );
 
     for dep in missing_dependencies {
-        println!(" - {}", dep);
+        println!(" • {}", dep);
     }
 
     if !yes {
         yes_or_no_prompt("\nContinue:");
     }
+}
+
+pub fn get_editor() -> String {
+    let common_editors = ["hx", "helix", "code", "micro", "nvim", "vim", "vi"];
+
+    let from_env = ["VISUAL", "EDITOR"]
+        .into_iter()
+        .find_map(|var| std::env::var(var).ok().filter(|s| !s.trim().is_empty()));
+
+    let from_path = common_editors
+        .into_iter()
+        .find(|cmd| which::which(cmd).is_ok())
+        .map(String::from);
+
+    from_env.or(from_path).unwrap_or_else(|| "nano".into())
 }

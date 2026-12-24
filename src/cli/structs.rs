@@ -105,6 +105,10 @@ pub enum Commands {
         /// Perform full clone instead of shallow clone (--depth 1).
         #[arg(long)]
         full_clone: bool,
+
+        /// Open the tape.toml in the editor
+        #[arg(short, long)]
+        edit: bool,
     },
 
     /// Install a ready-made tape from the Official Repo (https://github.com/futurekismo-oss/featured-tapes)
