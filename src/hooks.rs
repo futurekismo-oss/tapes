@@ -191,7 +191,10 @@ pub fn run_install_hooks(
     }
 
     if !quiet {
-        println!("Running install hooks in {}...", target_dir.display());
+        println!(
+            "Running install hooks in {}...",
+            target_dir.display().bold()
+        );
     }
 
     let envs = hook_env_vars(&manifest.tape.name, Some(target_dir));
@@ -201,12 +204,27 @@ pub fn run_install_hooks(
 fn confirm_install_hooks(tape_dir: &Path, tape_name: &str, hooks: &[String], quiet: bool) -> bool {
     if !std::io::stdin().is_terminal() {
         if !quiet {
-            println!("Non-interactive terminal detected, skipping install hooks.");
+            println!(
+                "{}",
+                "Non-interactive terminal detected, skipping install hooks."
+                    .yellow()
+                    .italic()
+            );
         }
         return false;
     }
 
-    println!("\nTape '{tape_name}' defines the following install hook(s):");
+    println!(
+        "\n{}",
+        format!(
+            "Tape '{}' defines the following install hook(s):",
+            tape_name.red()
+        )
+        .bold()
+        .italic()
+        .wrap()
+    );
+
     for hook in hooks {
         println!(" • '{hook}'");
         print_script_contents(tape_dir, hook);
@@ -214,7 +232,7 @@ fn confirm_install_hooks(tape_dir: &Path, tape_name: &str, hooks: &[String], qui
 
     let confirmed = yes_or_no_prompt("Do you want to run these install hooks?");
     if !confirmed && !quiet {
-        println!("Skipping install hooks.");
+        println!("{}", "Skipping install hooks...".green().italic());
     }
 
     confirmed
@@ -235,9 +253,10 @@ fn print_script_contents(tape_dir: &Path, hook: &str) {
         return;
     };
 
-    println!("    --- [{}] ---", hook);
+    println!("{}", format!("    --- [{}] ---", hook.bold().white()).dim());
+
     for line in contents.lines() {
-        println!("    | {}", line);
+        println!("    {} {}", "|".dim(), line.italic());
     }
-    println!("    --------------------------");
+    println!("{}", "    --------------------------".dim());
 }
