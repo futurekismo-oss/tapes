@@ -29,7 +29,7 @@ Get it all back in one command.
   - [Quickstart](#quickstart)
     - [Useful flags](#useful-flags)
   - [The tape format](#the-tape-format)
-  - [📦 Installation](#📦-installation)
+  - [Installation](#📦-installation)
   - [Global configuration](#global-configuration)
   - [How it works](#how-it-works)
   - [FAQ](#faq)
