@@ -23,7 +23,7 @@ pub fn run(
         full_clone: false,
         quiet: false,
         branch: None,
-        edit: true,
+        edit: yes,
     };
 
     install::run(install_options)?;
