@@ -142,8 +142,8 @@ Try to read scripts from the internet before running them
 **Cargo**
 
 ```bash
-cargo install tapes-dotfiles@v0.1.12-beta.2
-cargo binstall tapes-dotfiles@v0.1.12-beta.2   # prebuilt binary
+cargo install tapes-dotfiles@v0.1.12-beta.3
+cargo binstall tapes-dotfiles@v0.1.12-beta.3   # prebuilt binary
 ```
 
 > The crate is `tapes-dotfiles`, the binary is `tapes`. The old `tapes-v2` crate is abandoned.
