@@ -69,15 +69,20 @@ jobs:
 
   push-cachix:
     name: Push to Cachix
+    if: github.repository == 'futurekismo-oss/tapes'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: cachix/install-nix-action@v32
         with:
           github_access_token: ${{ secrets.GITHUB_TOKEN }}
       - uses: cachix/cachix-action@v17
         with:
-          name: futurekismo-helix
+          name: tapes
           authToken: '${{ secrets.CACHIX_AUTH_TOKEN }}'
       - run: nix build .#default
 
